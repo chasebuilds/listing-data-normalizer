@@ -13,6 +13,19 @@ from listing_data_normalizer.core import COMPS_COLUMNS, DISCLAIMER, normalize, s
 from listing_data_normalizer.io import read_table
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Identity badge for the live demo only. cb_badge.html is kept current by the badge tool
+# in the chase-builds workspace; edit it there, not here.
+CB_BADGE = (Path(__file__).resolve().parent / "cb_badge.html").read_text(encoding="utf-8").strip()
+
+
+def add_badge(page: str) -> str:
+    if "<!-- cb-badge:start -->" in page:
+        return page
+    i = page.rfind("</body>")
+    return page[:i] + CB_BADGE + "\n" + page[i:] if i >= 0 else page + CB_BADGE + "\n"
+
+
 FILES = ["mls_a.csv", "mls_b.csv", "county_assessor.csv", "comps_list.xlsx"]
 SHOW = [
     "UnparsedAddress",
@@ -168,7 +181,7 @@ document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('on',Strin
 <script>document.querySelectorAll('.find').forEach(f=>f.addEventListener('input',()=>{{const q=f.value.toLowerCase();f.parentElement.querySelectorAll('tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');}}));</script>
 <script>(()=>{{const i=['messy','clean','mapping','duplicates','changes','comps','benchmark'].indexOf(location.hash.slice(1));if(i>0)document.querySelectorAll('.bar button')[i].click();}})();</script></body></html>"""
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page, encoding="utf-8")
+    (out / "index.html").write_text(add_badge(page), encoding="utf-8")
 
 
 if __name__ == "__main__":
